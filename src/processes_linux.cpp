@@ -1,6 +1,7 @@
 #include "processes.h"
 
 #include "common.h"
+#include "files.h"
 #include "handles.h"
 #include "kernel32/internal.h"
 
@@ -78,6 +79,12 @@ int spawnProcess(char *const argv[], char *const envp[], SpawnProcessInfo &info)
 		if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0) {
 			perror("prctl(PR_SET_PDEATHSIG)");
 		}
+		// Propagate the parent's SetStdHandle redirections onto the child
+		// process's fd 0/1/2 via dup2 before execve. Without this, shell
+		// redirection (e.g., "prog > file" in a cmd-stub) never reaches
+		// child processes because wibo's CreateProcessA does not honor
+		// lpStartupInfo/STARTF_USESTDHANDLES for handle inheritance.
+		files::applyStdHandlesToChildFds();
 		execve("/proc/self/exe", argv, envp);
 		perror("execve");
 		_Exit(127);

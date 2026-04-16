@@ -27,6 +27,12 @@ IOResult write(FileObject *file, const void *buffer, size_t bytesToWrite, const 
 			   bool updateFilePointer);
 HANDLE getStdHandle(DWORD nStdHandle);
 BOOL setStdHandle(DWORD nStdHandle, HANDLE hHandle);
+// dup2 the current SetStdHandle()-tracked stdin/stdout/stderr onto the
+// process's underlying fd 0/1/2. Called by the child just after clone()
+// and before execve() so shell-style redirection in a cmd-stub-like parent
+// is visible to the re-exec'd child. No-op if a std HANDLE is not backed
+// by a FileObject (e.g., pipe/console fallback).
+void applyStdHandlesToChildFds();
 std::optional<std::filesystem::path> findCaseInsensitiveFile(const std::filesystem::path &directory,
 															 const std::string &filename);
 std::filesystem::path canonicalPath(const std::filesystem::path &path);
