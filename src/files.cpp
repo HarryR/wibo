@@ -372,6 +372,35 @@ BOOL setStdHandle(DWORD nStdHandle, HANDLE hHandle) {
 	return 1; // success
 }
 
+void applyStdHandlesToChildFds() {
+	// Map wibo's SetStdHandle-tracked HANDLEs onto the process's fd 0/1/2
+	// before the child execve's. Only dup2 when the HANDLE is backed by a
+	// FileObject whose underlying fd differs from the target std fd.
+	struct Mapping { HANDLE h; int target; };
+	const Mapping map[] = {
+		{stdinHandle,  STDIN_FILENO},
+		{stdoutHandle, STDOUT_FILENO},
+		{stderrHandle, STDERR_FILENO},
+	};
+	for (const auto &m : map) {
+		if (m.h == NO_HANDLE || m.h == INVALID_HANDLE_VALUE) {
+			continue;
+		}
+		auto file = wibo::handles().getAs<FileObject>(m.h);
+		if (!file || !file->valid()) {
+			continue;
+		}
+		if (file->fd == m.target) {
+			continue;
+		}
+		if (dup2(file->fd, m.target) < 0) {
+			// Can't log via DEBUG_LOG here — we are in the forked child
+			// before execve; use perror for a visible trace.
+			perror("wibo: dup2 std handle");
+		}
+	}
+}
+
 void init() {
 	signal(SIGPIPE, SIG_IGN);
 	auto &handles = wibo::handles();
