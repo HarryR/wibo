@@ -15,5 +15,6 @@ BOOL WINAPI CharToOemA(LPCSTR lpszSrc, LPSTR lpszDst);
 BOOL WINAPI CharToOemBuffA(LPCSTR lpszSrc, LPSTR lpszDst, DWORD cchDstLength);
 BOOL WINAPI OemToCharA(LPCSTR lpszSrc, LPSTR lpszDst);
 BOOL WINAPI OemToCharBuffA(LPCSTR lpszSrc, LPSTR lpszDst, DWORD cchDstLength);
+LONG WINAPI SendMessageA(HWND hWnd, UINT Msg, LONG wParam, LONG lParam);
 
 } // namespace user32

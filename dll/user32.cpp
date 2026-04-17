@@ -217,6 +217,14 @@ BOOL WINAPI OemToCharBuffA(LPCSTR lpszSrc, LPSTR lpszDst, DWORD cchDstLength) {
 	return charToOemA_impl(lpszSrc, lpszDst, cchDstLength, TRUE);
 }
 
+LONG WINAPI SendMessageA(HWND hWnd, UINT Msg, LONG wParam, LONG lParam) {
+	DEBUG_LOG("STUB: SendMessageA(hwnd=%p, msg=0x%x, w=0x%lx, l=0x%lx) -> 0\n", hWnd, Msg,
+			  static_cast<unsigned long>(wParam), static_cast<unsigned long>(lParam));
+	(void)hWnd; (void)Msg; (void)wParam; (void)lParam;
+	kernel32::setLastError(ERROR_INVALID_WINDOW_HANDLE);
+	return 0;
+}
+
 } // namespace user32
 
 #include "user32_trampolines.h"
